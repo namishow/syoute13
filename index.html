@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本史小テスト：藤原北家の台頭</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700&family=Sawarabi+Mincho&display=swap');
+        
+        body {
+            font-family: 'Sawarabi Mincho', serif;
+            background-color: #f7f3ed;
+            background-image: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+            color: #2d2d2d;
+        }
+        .header-title {
+            font-family: 'Noto Serif JP', serif;
+            color: #4a3728;
+            border-bottom: 2px solid #8b7355;
+        }
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #dcd0c0;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .choice-btn {
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+            text-align: left;
+        }
+        .choice-btn:hover:not(:disabled) {
+            background-color: #fdfaf6;
+            border-color: #8b7355;
+        }
+        .choice-correct { background-color: #f0fdf4 !important; border-color: #22c55e !important; color: #166534; }
+        .choice-incorrect { background-color: #fef2f2 !important; border-color: #ef4444 !important; color: #991b1b; }
+        
+        .progress-bar {
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .progress-inner {
+            height: 100%;
+            background: #8b7355;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-10 px-4 flex flex-col items-center">
+
+    <div id="app" class="w-full max-w-2xl">
+        <!-- Start Screen -->
+        <div id="start-screen" class="quiz-container p-8 text-center">
+            <h1 class="header-title text-2xl md:text-3xl mb-6 pb-2">藤原北家の台頭と平安初期</h1>
+            <p class="mb-8 text-gray-600 leading-relaxed text-sm md:text-base">
+                <br><br>
+                律令制の再建を目指した桓武天皇の改革から、<br>
+                藤原氏が権力の中枢へ上り詰めるまでの歴史を復習しましょう！
+            </p>
+            <button onclick="startQuiz()" class="bg-[#4a3728] text-white px-12 py-3 rounded shadow-lg hover:bg-[#32251b] transition-colors font-bold">
+                挑戦を開始する
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="quiz-container p-6 md:p-8 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <span id="q-progress" class="text-xs font-bold text-gray-400">1 / 10</span>
+                <span id="score-count" class="text-xs font-bold text-[#8b7355]">正解数: 0</span>
+            </div>
+            <div class="progress-bar mb-8">
+                <div id="progress-inner" class="progress-inner" style="width: 0%"></div>
+            </div>
+
+            <div id="question-box">
+                <h2 id="question-text" class="text-lg font-bold mb-8 leading-snug"></h2>
+                <div id="choices-grid" class="grid gap-3">
+                    <!-- Buttons will be generated here -->
+                </div>
+            </div>
+
+            <div id="feedback-box" class="hidden mt-8 pt-6 border-t border-dashed border-gray-300">
+                <p id="feedback-status" class="text-xl font-bold mb-2"></p>
+                <div class="bg-gray-50 p-4 rounded text-sm text-gray-700 leading-relaxed mb-6" id="explanation"></div>
+                <button onclick="nextQuestion()" class="w-full bg-[#2d2d2d] text-white py-3 rounded font-bold hover:bg-black">
+                    次へ進む
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="quiz-container p-10 text-center hidden">
+            <h2 class="header-title text-2xl mb-4 pb-2">演習結果</h2>
+            <div class="text-6xl font-bold text-[#4a3728] mb-4" id="final-score">0</div>
+            <p class="text-gray-500 mb-8">100点中</p>
+            <p id="result-comment" class="text-lg font-bold mb-10"></p>
+            <button onclick="location.reload()" class="bg-[#8b7355] text-white px-10 py-3 rounded font-bold hover:opacity-90">
+                最初からやり直す
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                q: "天智系の天皇として、藤原百川らに擁立され、律令政治の再建に取り組んだ天皇は誰ですか？",
+                c: ["光仁天皇", "桓武天皇", "平城天皇", "嵯峨天皇"],
+                a: 0,
+                ex: "光仁天皇は称徳天皇の後に即位し、官吏の整理や財政節約を行いました。"
+            },
+            {
+                q: "桓武天皇が784年に遷都したものの、藤原種継暗殺事件などの混乱で10年で放棄された都は？",
+                c: ["平安京", "長岡京", "恭仁京", "難波京"],
+                a: 1,
+                ex: "長岡京は乙訓郡に造営されましたが、早良親王の祟りなども恐れられ、平安京へ再遷都されました。"
+            },
+            {
+                q: "征夷大将軍として、蝦夷の首長アテルイを降伏させ、胆沢城を築いた人物は誰ですか？",
+                c: ["紀古佐美", "坂上田村麻呂", "藤原緒嗣", "菅野真道"],
+                a: 1,
+                ex: "坂上田村麻呂は802年に胆沢城を築き、鎮守府を多賀城から移しました。"
+            },
+            {
+                q: "805年、藤原緒嗣と菅野真道が軍事と造作の中止について論争した出来事を何といいますか？",
+                c: ["薬子の変", "徳政相論", "承和の変", "応天門の変"],
+                a: 1,
+                ex: "藤原緒嗣が「民の苦しむ所は軍事と造作なり」と主張し、桓武天皇は大規模事業を中止しました。"
+            },
+            {
+                q: "地方政治の強化のため、国司の交代を厳しく監査するために設置された令外官は？",
+                c: ["勘解由使", "検非違使", "蔵人頭", "押領使"],
+                a: 0,
+                ex: "勘解由使（かげゆし）は、国司交代時の「解由状」を審査する役職です。"
+            },
+            {
+                q: "桓武天皇が一部を除いて軍団を廃止した際、郡司の子弟らを活用して新たに組織した兵制は？",
+                c: ["防人", "衛士", "健児（こんでい）", "検非違使"],
+                a: 2,
+                ex: "一般農民の負担を減らすため、弓馬に長けた郡司の子弟を志願制で採用しました。"
+            },
+            {
+                q: "嵯峨天皇が810年に設置した、天皇の秘書機能を担い、薬子の変の際に活躍した役職は？",
+                c: ["検非違使", "蔵人頭", "参議", "中納言"],
+                a: 1,
+                ex: "蔵人頭の初代には藤原冬嗣と巨勢野足が選ばれ、藤原北家台頭のきっかけとなりました。"
+            },
+            {
+                q: "京中の治安維持や裁判業務を担当し、嵯峨天皇によって設置された令外官は何ですか？",
+                c: ["勘解由使", "検非違使", "蔵人頭", "警固使"],
+                a: 1,
+                ex: "当初は警察機能のみでしたが、次第に裁判の権利も持ち、法の執行を担いました。"
+            },
+            {
+                q: "833年に完成した、養老令の官撰（公的）注釈書を何といいますか？",
+                c: ["令集解", "令義解", "三代格式", "懐風藻"],
+                a: 1,
+                ex: "清原夏野らが編纂した『令義解（りょうのぎげ）』により、令の公的な解釈が定まりました。"
+            },
+            {
+                q: "藤原北家の藤原冬嗣が、天皇との密接な関係を築くために行った政策は？",
+                c: ["天皇を廃立した", "律令を廃止した", "娘を皇太子（のちの仁明天皇）の妃とした", "都を遷した"],
+                a: 2,
+                ex: "天皇家と外戚関係（母方の親戚）を結ぶことで、藤原氏は揺るぎない権力を手に入れました。"
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            const data = quizData[currentIdx];
+            document.getElementById('q-progress').innerText = `${currentIdx + 1} / ${quizData.length}`;
+            document.getElementById('progress-inner').style.width = `${(currentIdx / quizData.length) * 100}%`;
+            document.getElementById('question-text').innerText = data.q;
+            document.getElementById('feedback-box').classList.add('hidden');
+            
+            const grid = document.getElementById('choices-grid');
+            grid.innerHTML = '';
+            data.c.forEach((choice, i) => {
+                const btn = document.createElement('button');
+                btn.className = "choice-btn p-4 rounded text-sm md:text-base font-medium";
+                btn.innerText = choice;
+                btn.onclick = () => checkAnswer(i);
+                grid.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIdx) {
+            if (isAnswered) return;
+            isAnswered = true;
+            
+            const data = quizData[currentIdx];
+            const btns = document.getElementById('choices-grid').children;
+            const status = document.getElementById('feedback-status');
+            
+            if (selectedIdx === data.a) {
+                score++;
+                status.innerText = "⭕️ 正解";
+                status.className = "text-green-600 text-xl font-bold";
+                btns[selectedIdx].classList.add('choice-correct');
+                playSound(true);
+            } else {
+                status.innerText = "❌ 不正解";
+                status.className = "text-red-600 text-xl font-bold";
+                btns[selectedIdx].classList.add('choice-incorrect');
+                btns[data.a].classList.add('choice-correct');
+                playSound(false);
+            }
+
+            document.getElementById('score-count').innerText = `正解数: ${score}`;
+            document.getElementById('explanation').innerText = data.ex;
+            document.getElementById('feedback-box').classList.remove('hidden');
+            
+            for (let btn of btns) btn.disabled = true;
+        }
+
+        function nextQuestion() {
+            currentIdx++;
+            if (currentIdx < quizData.length) {
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const final = (score / quizData.length) * 100;
+            document.getElementById('final-score').innerText = final;
+            
+            let comment = "";
+            if (final === 100) comment = "完璧です！あなたは平安初期の政治マスターです！";
+            else if (final >= 80) comment = "素晴らしい！藤原氏の台頭プロセスをよく理解しています。";
+            else if (final >= 60) comment = "合格点です。間違えた語句をもう一度資料で確認しましょう。";
+            else comment = "もう一度資料を読んで、桓武・嵯峨天皇の政治を復習しましょう。";
+            
+            document.getElementById('result-comment').innerText = comment;
+        }
+
+        // Web Audio API for BGM/SE
+        function playSound(isCorrect) {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            if (isCorrect) {
+                // 正解音：きらびやかなチャイム
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                osc.frequency.exponentialRampToValueAtTime(1046.5, ctx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+            } else {
+                // 不正解音：和太鼓風の低音
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(110, ctx.currentTime); // A2
+                osc.frequency.linearRampToValueAtTime(55, ctx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+            }
+            osc.start();
+            osc.stop(ctx.currentTime + 0.6);
+        }
+    </script>
+</body>
+</html>
